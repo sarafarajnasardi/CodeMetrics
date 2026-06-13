@@ -1,4 +1,4 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.model;
 
 import java.time.Instant;
 

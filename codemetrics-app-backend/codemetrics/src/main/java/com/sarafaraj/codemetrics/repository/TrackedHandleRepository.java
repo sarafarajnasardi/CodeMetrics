@@ -1,6 +1,9 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.repository;
 
 import java.util.List;
+
+import com.sarafaraj.codemetrics.model.AppUser;
+import com.sarafaraj.codemetrics.model.TrackedHandle;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

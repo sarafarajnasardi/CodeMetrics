@@ -1,4 +1,6 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.config;
+
+import com.sarafaraj.codemetrics.repository.AppUserRepository;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

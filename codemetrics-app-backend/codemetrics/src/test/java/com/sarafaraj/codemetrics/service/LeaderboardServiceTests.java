@@ -1,10 +1,18 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+
+import com.sarafaraj.codemetrics.client.CfClient;
+import com.sarafaraj.codemetrics.dto.LeaderboardEntryDTO;
+import com.sarafaraj.codemetrics.model.CfUser;
+import com.sarafaraj.codemetrics.model.TrackedHandle;
+import com.sarafaraj.codemetrics.repository.AppUserRepository;
+import com.sarafaraj.codemetrics.repository.CfUserRepository;
+import com.sarafaraj.codemetrics.repository.TrackedHandleRepository;
 
 import org.junit.jupiter.api.Test;
 

@@ -1,4 +1,4 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.exception;
 
 import org.springframework.http.HttpStatus;
 

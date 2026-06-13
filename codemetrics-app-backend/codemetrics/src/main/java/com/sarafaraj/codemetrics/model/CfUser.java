@@ -1,4 +1,4 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

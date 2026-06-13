@@ -1,4 +1,4 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.event;
 
 import java.io.Serializable;
 

@@ -1,23 +1,33 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.client;
 
 import java.util.Collection;
 import java.util.List;
 
-import org.springframework.web.client.RestTemplate;
-import org.springframework.stereotype.Component;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.sarafaraj.codemetrics.dto.CfResponse;
+import com.sarafaraj.codemetrics.event.RatingUpdateEvent;
+import com.sarafaraj.codemetrics.exception.ApiException;
+import com.sarafaraj.codemetrics.model.CfUser;
+import com.sarafaraj.codemetrics.repository.TrackedHandleRepository;
+
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 
 @Component
 public class CfClient {
 
-    @Autowired
-    private KafkaTemplate<String, RatingUpdateEvent> kafkaTemplate;
+    private final KafkaTemplate<String, RatingUpdateEvent> kafkaTemplate;
+    private final TrackedHandleRepository trackedHandleRepository;
 
-    @Autowired
-    private TrackedHandleRepository trackedHandleRepository;
+    public CfClient(
+        KafkaTemplate<String, RatingUpdateEvent> kafkaTemplate,
+        TrackedHandleRepository trackedHandleRepository
+    ) {
+        this.kafkaTemplate = kafkaTemplate;
+        this.trackedHandleRepository = trackedHandleRepository;
+    }
 
     public CfUser fetchUser(String handle) {
         CfResponse response = fetchUsers(List.of(handle));

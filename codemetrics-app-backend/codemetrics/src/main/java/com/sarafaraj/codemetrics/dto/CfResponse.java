@@ -1,6 +1,8 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.dto;
 
 import java.util.List;
+
+import com.sarafaraj.codemetrics.model.CfUser;
 
 public class CfResponse {
     public String status;

@@ -1,7 +1,10 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.controller;
 
 import java.security.Principal;
 import java.util.List;
+
+import com.sarafaraj.codemetrics.dto.LeaderboardEntryDTO;
+import com.sarafaraj.codemetrics.service.LeaderboardService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

@@ -1,15 +1,19 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.event;
 
+import com.sarafaraj.codemetrics.model.CfUser;
+import com.sarafaraj.codemetrics.repository.CfUserRepository;
 
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import org.springframework.beans.factory.annotation.Autowired;
 
 @Component
 public class RatingEventConsumer {
 
-    @Autowired
-    private CfUserRepository repository;
+    private final CfUserRepository repository;
+
+    public RatingEventConsumer(CfUserRepository repository) {
+        this.repository = repository;
+    }
 
     @KafkaListener(topics = "cf-rating-events", groupId = "cf-leaderboard-group")
     public void consume(RatingUpdateEvent event) {

@@ -1,4 +1,4 @@
-package com.sarafaraj.codemetrics;
+package com.sarafaraj.codemetrics.dto;
 
 public class LeaderboardEntryDTO {
     public int position;

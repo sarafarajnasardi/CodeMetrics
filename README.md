@@ -126,6 +126,26 @@ The development profile enables `baseline-on-migrate` only to adopt the
 existing local Hibernate-created schema. Production keeps it disabled by
 default so an unmanaged non-empty database fails safely.
 
+## Backend Package Structure
+
+The Spring Boot backend follows a conventional layered package layout:
+
+```text
+com.sarafaraj.codemetrics
+├── client       External Codeforces API integration
+├── config       Spring Security and application configuration
+├── controller   HTTP API endpoints
+├── dto          API and integration data-transfer objects
+├── event        Kafka events and consumers
+├── exception    Shared API exceptions and handlers
+├── model        JPA entities
+├── repository   Spring Data repositories
+└── service      Application business logic
+```
+
+`CodemetricsApplication` remains in the root package so Spring automatically
+discovers every package below it.
+
 ## Verification
 
 ```bash
