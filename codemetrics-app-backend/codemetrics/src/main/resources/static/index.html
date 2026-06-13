@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CodeMetrics</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, sans-serif;
+            background: #f4f6fa;
+            color: #172033;
+        }
+        body { margin: 0; }
+        main { width: min(920px, calc(100% - 32px)); margin: 48px auto; }
+        header, .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 8px 24px #17203312; margin-top: 24px; }
+        .auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+        form { display: grid; gap: 12px; }
+        input, button { font: inherit; padding: 10px 12px; border-radius: 7px; border: 1px solid #cad1df; }
+        button { cursor: pointer; border: 0; background: #3157d5; color: white; font-weight: 650; }
+        button.secondary { background: #e9edf7; color: #26344f; }
+        button.danger { background: #b42318; padding: 7px 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #e4e8f0; }
+        th { color: #647089; font-size: 0.85rem; text-transform: uppercase; }
+        .message { min-height: 24px; color: #b42318; }
+        .muted { color: #647089; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <div>
+            <h1>CodeMetrics</h1>
+            <div class="muted">Your private Codeforces leaderboard</div>
+        </div>
+        <button id="logout" class="secondary" hidden>Log out</button>
+    </header>
+
+    <div id="message" class="message"></div>
+
+    <section id="auth" class="card auth-grid">
+        <form id="login-form">
+            <h2>Log in</h2>
+            <input name="username" autocomplete="username" placeholder="Username" required>
+            <input name="password" type="password" autocomplete="current-password" placeholder="Password" required>
+            <button>Log in</button>
+        </form>
+        <form id="register-form">
+            <h2>Create account</h2>
+            <input name="username" autocomplete="username" minlength="3" placeholder="Username" required>
+            <input name="email" type="email" autocomplete="email" placeholder="Email" required>
+            <input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Password (8+ characters)" required>
+            <button>Create account</button>
+        </form>
+    </section>
+
+    <section id="leaderboard" class="card" hidden>
+        <div class="row">
+            <div>
+                <h2 id="welcome">My leaderboard</h2>
+                <span class="muted">Ratings refresh every minute.</span>
+            </div>
+            <form id="handle-form" class="row">
+                <input name="handle" placeholder="Codeforces handle" required>
+                <button>Add handle</button>
+            </form>
+        </div>
+        <table>
+            <thead>
+                <tr><th>#</th><th>Handle</th><th>Rating</th><th>Rank</th><th></th></tr>
+            </thead>
+            <tbody id="entries"></tbody>
+        </table>
+        <p id="empty" class="muted">Add a Codeforces handle to start your leaderboard.</p>
+    </section>
+</main>
+
+<script>
+    let csrf;
+    const message = document.getElementById("message");
+    const auth = document.getElementById("auth");
+    const leaderboard = document.getElementById("leaderboard");
+    const logout = document.getElementById("logout");
+
+    async function request(url, options = {}) {
+        const headers = {"Content-Type": "application/json", ...(options.headers || {})};
+        if (csrf && options.method && options.method !== "GET") headers[csrf.headerName] = csrf.token;
+        const response = await fetch(url, {...options, headers});
+        if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+            throw new Error(body.error || `Request failed (${response.status})`);
+        }
+        if (response.status === 204) return;
+        return response.json();
+    }
+
+    async function refreshCsrf() {
+        csrf = await request("/api/auth/csrf");
+    }
+
+    function setMessage(text = "") {
+        message.textContent = text;
+    }
+
+    async function loadLeaderboard() {
+        const entries = await request("/api/leaderboard");
+        document.getElementById("entries").replaceChildren(...entries.map(entry => {
+            const row = document.createElement("tr");
+            row.innerHTML = `<td>${entry.position}</td><td></td><td>${entry.rating}</td><td>${entry.rank || "unrated"}</td><td></td>`;
+            row.children[1].textContent = entry.handle;
+            const button = document.createElement("button");
+            button.className = "danger";
+            button.textContent = "Remove";
+            button.onclick = async () => {
+                try {
+                    await request(`/api/leaderboard/handles/${encodeURIComponent(entry.handle)}`, {method: "DELETE"});
+                    await loadLeaderboard();
+                } catch (error) {
+                    setMessage(error.message);
+                }
+            };
+            row.children[4].append(button);
+            return row;
+        }));
+        document.getElementById("empty").hidden = entries.length > 0;
+    }
+
+    async function showApp(username) {
+        auth.hidden = true;
+        leaderboard.hidden = false;
+        logout.hidden = false;
+        document.getElementById("welcome").textContent = `${username}'s leaderboard`;
+        await loadLeaderboard();
+    }
+
+    function showAuth() {
+        auth.hidden = false;
+        leaderboard.hidden = true;
+        logout.hidden = true;
+    }
+
+    document.getElementById("login-form").onsubmit = async event => {
+        event.preventDefault();
+        setMessage();
+        const data = Object.fromEntries(new FormData(event.target));
+        try {
+            const user = await request("/api/auth/login", {method: "POST", body: JSON.stringify(data)});
+            await refreshCsrf();
+            await showApp(user.username);
+        } catch (error) {
+            setMessage(error.message);
+        }
+    };
+
+    document.getElementById("register-form").onsubmit = async event => {
+        event.preventDefault();
+        setMessage();
+        const data = Object.fromEntries(new FormData(event.target));
+        try {
+            await request("/api/auth/register", {method: "POST", body: JSON.stringify(data)});
+            const user = await request("/api/auth/login", {
+                method: "POST",
+                body: JSON.stringify({username: data.username, password: data.password})
+            });
+            await refreshCsrf();
+            await showApp(user.username);
+        } catch (error) {
+            setMessage(error.message);
+        }
+    };
+
+    document.getElementById("handle-form").onsubmit = async event => {
+        event.preventDefault();
+        setMessage();
+        const data = Object.fromEntries(new FormData(event.target));
+        try {
+            await request("/api/leaderboard/handles", {method: "POST", body: JSON.stringify(data)});
+            event.target.reset();
+            await loadLeaderboard();
+        } catch (error) {
+            setMessage(error.message);
+        }
+    };
+
+    logout.onclick = async () => {
+        await request("/api/auth/logout", {method: "POST"});
+        await refreshCsrf();
+        showAuth();
+    };
+
+    (async () => {
+        await refreshCsrf();
+        try {
+            const user = await request("/api/auth/me");
+            await showApp(user.username);
+        } catch {
+            showAuth();
+        }
+    })();
+
+    setInterval(() => {
+        if (!leaderboard.hidden) loadLeaderboard().catch(error => setMessage(error.message));
+    }, 60000);
+</script>
+</body>
+</html>
